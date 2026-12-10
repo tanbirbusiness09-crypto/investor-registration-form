@@ -939,9 +939,9 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
               <div class="sm:col-span-8">
-                <label class="block text-xs font-bold text-[#142A5C] mb-1">Iqama / ID No. <span class="text-[#EC1F27]">*</span></label>
+                <label class="block text-xs font-bold text-[#142A5C] mb-1">${inv.outsideSaudi ? 'Passport Number' : 'Iqama / ID No.'} <span class="text-[#EC1F27]">*</span></label>
                 <input type="text" data-inv-idx="${i}" data-inv-field="iqama" value="${escapeAttr(inv.iqama)}"
-                       placeholder="10-digit Iqama or Passport No."
+                       placeholder="${inv.outsideSaudi ? 'Passport number' : '10-digit Iqama or ID number'}"
                        class="form-input w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-900 placeholder:text-slate-400" />
               </div>
               <div class="sm:col-span-4">
@@ -961,11 +961,6 @@
               Partner is currently outside Saudi Arabia
             </label>
             <div class="${inv.outsideSaudi ? 'grid grid-cols-1 sm:grid-cols-2 gap-3' : 'hidden'}">
-              <div>
-                <label class="block text-xs font-bold text-[#142A5C] mb-1">Passport Number</label>
-                <input type="text" data-inv-idx="${i}" data-inv-field="iqama" value="${escapeAttr(inv.iqama)}" placeholder="Passport number"
-                       class="form-input w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-900" />
-              </div>
               <div>
                 <label class="block text-xs font-bold text-[#142A5C] mb-1">Nationality</label>
                 <input type="text" data-inv-idx="${i}" data-inv-field="nationality" value="${escapeAttr(inv.nationality)}" placeholder="Nationality"
