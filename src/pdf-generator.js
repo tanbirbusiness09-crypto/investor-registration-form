@@ -130,64 +130,48 @@
   }
 
   function drawInvestorBlockPDF(doc, yTopPdf, investorIndex, invData) {
-    // yTopPdf for Investor 1 on Page 1 is 241 (bottom is 120, height is 121)
-    const yBottomPdf = yTopPdf - 121;
+    const cardHeight = 121;
+    const yBottomPdf = yTopPdf - cardHeight;
     doc.setFillColor(...COLORS.invBg);
-    doc.roundedRect(51, RY(yBottomPdf, 121), 493.2756, 121, 7, 7, 'F');
-
-    // Title: Investor N
+    doc.roundedRect(51, RY(yBottomPdf, cardHeight), 493.2756, cardHeight, 7, 7, 'F');
     doc.setTextColor(...COLORS.navy);
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(9);
-    doc.text(`Investor ${investorIndex}`, 63, Y(yTopPdf - 18));
-
-    // Labels & Lines
+    doc.text(`Shareholder ${investorIndex}`, 63, Y(yTopPdf - 18));
     doc.setTextColor(...COLORS.labelBlue);
     doc.setFont('helvetica', 'normal');
-    doc.setFontSize(8.4);
-    doc.text('Full Name:', 61, Y(yTopPdf - 41));
-    drawLinePDF(doc, 152, yTopPdf - 46, 538.2756);
-
-    doc.setFontSize(8);
-    doc.text('Iqama / ID No.:', 61, Y(yTopPdf - 67));
-    drawLinePDF(doc, 170, yTopPdf - 73, 407);
-
-    doc.text('Share %:', 423, Y(yTopPdf - 67));
-    drawLinePDF(doc, 479, yTopPdf - 73, 536.2756);
-
-    doc.setFontSize(8.4);
-    doc.text('Email Address:', 61, Y(yTopPdf - 93));
-    drawLinePDF(doc, 171, yTopPdf - 98, 538.2756);
-
-    doc.text('Phone / WhatsApp:', 61, Y(yTopPdf - 115));
-    drawLinePDF(doc, 194, yTopPdf - 120, 538.2756);
-
-    // Filled Values
+    doc.setFontSize(8.2);
+    doc.text('Full Name:', 61, Y(yTopPdf - 39));
+    drawLinePDF(doc, 152, yTopPdf - 44, 538.2756);
+    doc.setFontSize(7.8);
+    doc.text('Iqama / Passport No.:', 61, Y(yTopPdf - 62));
+    drawLinePDF(doc, 170, yTopPdf - 67, 407);
+    doc.text('Share %:', 423, Y(yTopPdf - 62));
+    drawLinePDF(doc, 479, yTopPdf - 67, 536.2756);
+    doc.text('Nationality:', 61, Y(yTopPdf - 85));
+    drawLinePDF(doc, 116, yTopPdf - 90, 270);
+    doc.text('Passport Expiry:', 286, Y(yTopPdf - 85));
+    drawLinePDF(doc, 357, yTopPdf - 90, 538.2756);
+    doc.text('Email:', 61, Y(yTopPdf - 108));
+    drawLinePDF(doc, 91, yTopPdf - 113, 300);
+    doc.text('Phone / WhatsApp:', 315, Y(yTopPdf - 108));
+    drawLinePDF(doc, 401, yTopPdf - 113, 538.2756);
     if (invData) {
       doc.setTextColor(...COLORS.inputText);
-      doc.setFont('helvetica', 'bold');
-      doc.setFontSize(9.5);
-      if (invData.fullName) {
-        doc.text(String(invData.fullName).slice(0, 65), 156, Y(yTopPdf - 42));
-      }
       doc.setFont('helvetica', 'normal');
-      if (invData.iqama) {
-        doc.text(String(invData.iqama).slice(0, 38), 174, Y(yTopPdf - 69));
-      }
+      doc.setFontSize(8.4);
+      if (invData.fullName) doc.text(String(invData.fullName).slice(0, 60), 156, Y(yTopPdf - 40));
+      if (invData.iqama) doc.text(String(invData.iqama).slice(0, 36), 174, Y(yTopPdf - 63));
       if (invData.share !== undefined && invData.share !== '') {
-        const shareStr = String(invData.share).includes('%')
-          ? String(invData.share)
-          : `${invData.share}%`;
+        const shareStr = String(invData.share).includes('%') ? String(invData.share) : `${invData.share}%`;
         doc.setFont('helvetica', 'bold');
-        doc.text(shareStr, 483, Y(yTopPdf - 69));
+        doc.text(shareStr, 483, Y(yTopPdf - 63));
         doc.setFont('helvetica', 'normal');
       }
-      if (invData.email) {
-        doc.text(String(invData.email).slice(0, 60), 175, Y(yTopPdf - 94));
-      }
-      if (invData.phone) {
-        doc.text(String(invData.phone).slice(0, 50), 198, Y(yTopPdf - 116));
-      }
+      if (invData.nationality) doc.text(String(invData.nationality).slice(0, 28), 120, Y(yTopPdf - 86));
+      if (invData.passportExpiry) doc.text(String(invData.passportExpiry).slice(0, 24), 361, Y(yTopPdf - 86));
+      if (invData.email) doc.text(String(invData.email).slice(0, 36), 95, Y(yTopPdf - 109));
+      if (invData.phone) doc.text(String(invData.phone).slice(0, 34), 405, Y(yTopPdf - 109));
     }
   }
 
@@ -403,13 +387,26 @@
       }
     });
 
-    // Business Activity (2 lines: 334 and 309)
+    // Clickable office map link below the city/district field.
+    const officeMapLink = String(formData.primary?.officeMapLink || '').trim();
+    if (/^https?:\/\//i.test(officeMapLink)) {
+      doc.setTextColor(...COLORS.labelBlue);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8.2);
+      doc.text('Office Location Link:', 48, Y(346));
+      drawLinePDF(doc, 145, 341, 551.2756);
+      doc.setTextColor(...COLORS.navy);
+      doc.text('Open Google Maps', 149, Y(342));
+      doc.link(145, Y(350), 406, 12, { url: officeMapLink });
+    }
+
+    // Business Activity (2 lines: 319 and 294)
     doc.setTextColor(...COLORS.labelBlue);
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(8.4);
-    doc.text('Business Activity:', 48, Y(339));
-    drawLinePDF(doc, 205, 334, 551.2756);
-    drawLinePDF(doc, 205, 309, 551.2756);
+    doc.text('Business Activity:', 48, Y(324));
+    drawLinePDF(doc, 205, 319, 551.2756);
+    drawLinePDF(doc, 205, 294, 551.2756);
 
     if (formData.primary?.activity && formData.primary.activity.trim()) {
       doc.setTextColor(...COLORS.inputText);
@@ -417,27 +414,27 @@
       doc.setFontSize(9.2);
       const splitActivity = doc.splitTextToSize(formData.primary.activity.trim(), 340);
       if (splitActivity[0]) {
-        doc.text(splitActivity[0], 209, Y(338));
+        doc.text(splitActivity[0], 209, Y(323));
       }
       if (splitActivity[1]) {
         const secondLine = splitActivity.slice(1).join(' ').slice(0, 75);
-        doc.text(secondLine, 209, Y(313));
+        doc.text(secondLine, 209, Y(298));
       }
     }
 
-    // --- 03 INVESTOR / SHAREHOLDER DETAILS ---
-    drawSectionBannerPDF(doc, 273, '03  INVESTOR / SHAREHOLDER DETAILS');
+    // --- 03 SHAREHOLDER DETAILS ---
+    drawSectionBannerPDF(doc, 273, '03  SHAREHOLDER DETAILS');
 
     doc.setTextColor(...COLORS.labelBlue);
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(8.6);
-    doc.text('Number of Investors:', 50, Y(260));
+    doc.text('Number of Shareholders:', 50, Y(260));
 
     const isSingleInvestor = formData.investorCountMode === '1';
     drawCheckboxPDF(doc, 211.5, 256.5, isSingleInvestor);
     doc.setFontSize(8.5);
     doc.setTextColor(...COLORS.labelBlue);
-    doc.text('1 Investor', 228, Y(257));
+    doc.text('1 Shareholder', 228, Y(257));
 
     drawCheckboxPDF(doc, 321.5, 256.5, !isSingleInvestor);
     doc.text('Other', 338, Y(257));
@@ -445,7 +442,7 @@
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(8);
       doc.setTextColor(...COLORS.navy);
-      doc.text(`(${formData.investors.length} Investors)`, 366, Y(257));
+      doc.text(`(${formData.investors.length} Shareholders)`, 366, Y(257));
     }
 
     // Investor 1 Block on Page 1
@@ -476,7 +473,7 @@
         doc.setFontSize(8);
         doc.text('Additional Investor / Shareholder Details', 222, Y(673));
 
-        drawSectionBannerPDF(doc, 630, '03  ADDITIONAL INVESTOR / SHAREHOLDER DETAILS');
+        drawSectionBannerPDF(doc, 630, '03  ADDITIONAL SHAREHOLDER DETAILS');
 
         const chunk = extraInvestors.slice(i, i + 3);
         const topPositions = [615, 475, 335];
@@ -636,10 +633,10 @@
     }
 
     // Section 03
-    drawBanner(273, '03  INVESTOR / SHAREHOLDER DETAILS');
+    drawBanner(273, '03  SHAREHOLDER DETAILS');
     ctx.fillStyle = '#142A5C';
     ctx.font = '8.6px Helvetica, Arial, sans-serif';
-    ctx.fillText('Number of Investors:', 50, Y(260));
+    ctx.fillText('Number of Shareholders:', 50, Y(260));
 
     function drawCheck(x, yPdf, checked) {
       const yTop = RY(yPdf, 10);
@@ -663,7 +660,7 @@
     drawCheck(211.5, 256.5, isSingle);
     ctx.fillStyle = '#142A5C';
     ctx.font = '8.5px Helvetica, Arial, sans-serif';
-    ctx.fillText('1 Investor', 228, Y(257));
+    ctx.fillText('1 Shareholder', 228, Y(257));
 
     drawCheck(321.5, 256.5, !isSingle);
     ctx.fillStyle = '#142A5C';
@@ -671,14 +668,14 @@
     if (!isSingle && formData.investors && formData.investors.length > 1) {
       ctx.fillStyle = '#282D78';
       ctx.font = 'bold 8px Helvetica, Arial, sans-serif';
-      ctx.fillText(`(${formData.investors.length} Investors — Page 2 attached)`, 366, Y(257));
+      ctx.fillText(`(${formData.investors.length} Shareholders — Page 2 attached)`, 366, Y(257));
     }
 
     // Investor 1 Box
     roundRect(51, RY(120, 121), 493.2756, 121, 7, '#FAFBFE');
     ctx.fillStyle = '#282D78';
     ctx.font = 'bold 9px Helvetica, Arial, sans-serif';
-    ctx.fillText('Investor 1', 63, Y(223));
+    ctx.fillText('Shareholder 1', 63, Y(223));
 
     ctx.fillStyle = '#142A5C';
     ctx.font = '8.4px Helvetica, Arial, sans-serif';
