@@ -18,3 +18,7 @@ Interactive web form & pixel-perfect A4 PDF generator built to match `https://ww
 
 ## How to Add to `khdreamservices.com` Later
 - Copy `logo-data.js` and `pdf-generator.js` into `public/tools/investor-form/` (or import the generator into your Next.js `app/tools/investor-form/page.tsx` route).
+
+## Vercel Deployment
+
+Set the Vercel project Root Directory to `src`. Pushes to the `main` branch deploy automatically.
