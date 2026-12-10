@@ -1437,18 +1437,25 @@
         lines.push(`• Email: ${state.primary.email || '-'}`);
         lines.push(`• Phone/WhatsApp: ${state.primary.phone || '-'}`);
         lines.push(`• Location: ${state.primary.location || '-'}`);
+        lines.push(`• Office Map Link: ${state.primary.officeMapLink || '-'}`);
         lines.push(`• Business Activity: ${state.primary.activity || '-'}`);
 
         lines.push('');
         const activeInvestors = state.investorCountMode === '1' ? state.investors.slice(0, 1) : state.investors;
-        lines.push(`*03. INVESTOR DETAILS (${state.investorCountMode === '1' ? '1 Investor' : activeInvestors.length + ' Investors'}):*`);
+        lines.push(`*03. SHAREHOLDER DETAILS (${state.investorCountMode === '1' ? '1 Shareholder' : activeInvestors.length + ' Shareholders'}):*`);
         activeInvestors.forEach((inv, idx) => {
-          lines.push(`*Investor ${idx + 1}:*`);
+          lines.push(`*Shareholder ${idx + 1}:*`);
           lines.push(`  - Name: ${inv.fullName || '-'}`);
           lines.push(`  - Iqama/ID: ${inv.iqama || '-'}`);
           lines.push(`  - Share %: ${inv.share || '0'}%`);
           lines.push(`  - Email: ${inv.email || '-'}`);
           lines.push(`  - Phone: ${inv.phone || '-'}`);
+          if (inv.outsideSaudi) {
+            lines.push('  - Outside Saudi Arabia: Yes');
+            lines.push(`  - Passport No: ${inv.iqama || '-'}`);
+            lines.push(`  - Nationality: ${inv.nationality || '-'}`);
+            lines.push(`  - Passport Expiry: ${inv.passportExpiry || '-'}`);
+          }
         });
 
         lines.push('');
