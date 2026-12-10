@@ -1,0 +1,19 @@
+{
+  "name": "investor-registration-form",
+  "version": "1.0.0",
+  "description": "KH DREAM Services Ltd — Official Investor Registration Form & A4 PDF Generator",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": [
+    "kh-dream",
+    "investor-registration-form",
+    "pdf-generator",
+    "saudi-arabia",
+    "misa"
+  ],
+  "author": "KH DREAM Services Ltd",
+  "license": "MIT"
+}
