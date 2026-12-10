@@ -314,6 +314,11 @@
                            class="form-input w-full rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white pl-10 pr-3.5 py-2.5 text-sm font-medium text-slate-900 placeholder:text-slate-400" />
                   </div>
                 </div>
+                <div class="mt-3">
+                  <label class="block text-xs font-bold text-[#142A5C] mb-1">Office Location Link (Google Maps)</label>
+                  <input type="url" id="officeMapLink" placeholder="Paste Google Maps location link"
+                         class="form-input w-full rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 placeholder:text-slate-400" />
+                </div>
               </div>
 
               <!-- Quick City Chips -->
@@ -347,7 +352,7 @@
           </section>
 
           <!-- ============================================================ -->
-          <!-- SECTION 03: INVESTOR / SHAREHOLDER DETAILS                   -->
+          <!-- SECTION 03: SHAREHOLDER DETAILS                   -->
           <!-- ============================================================ -->
           <section class="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
             <div class="bg-[#F2F5FB] border-b border-slate-200/80 px-5 py-3.5 flex items-center justify-between">
@@ -356,7 +361,7 @@
                 <span class="w-7 h-7 rounded-lg bg-[#282D78] text-white text-xs font-extrabold flex items-center justify-center">03</span>
                 <div>
                   <h2 class="text-xs sm:text-sm font-extrabold text-[#282D78] tracking-wide uppercase">
-                    INVESTOR / SHAREHOLDER DETAILS
+                    SHAREHOLDER DETAILS
                   </h2>
                   <p class="text-[11px] text-slate-500">ইনভেস্টর বা শেয়ারহোল্ডারদের সংখ্যা এবং মালিকানার শতকরা হার (%)</p>
                 </div>
@@ -365,10 +370,10 @@
             </div>
 
             <div class="p-5 space-y-5">
-              <!-- Number of Investors Selector (Matches PDF Checkboxes) -->
+              <!-- Number of Shareholders Selector -->
               <div>
                 <label class="block text-xs font-bold text-[#142A5C] mb-2">
-                  Number of Investors:
+                  Number of Shareholders:
                 </label>
                 <div class="grid grid-cols-2 gap-3">
                   <button type="button" id="btnModeSingle"
@@ -377,7 +382,7 @@
                       <i class="fa-solid fa-check"></i>
                     </span>
                     <div>
-                      <span class="block text-xs sm:text-sm font-extrabold text-[#282D78]">1 Investor</span>
+                      <span class="block text-xs sm:text-sm font-extrabold text-[#282D78]">1 Shareholder</span>
                       <span class="block text-[11px] text-slate-500">Single Owner (100% Share)</span>
                     </div>
                   </button>
@@ -389,23 +394,23 @@
                     </span>
                     <div>
                       <span class="block text-xs sm:text-sm font-extrabold text-slate-800">Other</span>
-                      <span class="block text-[11px] text-slate-500">2 or More Partners (Total 100%)</span>
+                      <span class="block text-[11px] text-slate-500">2 or More Shareholders (Total 100%)</span>
                     </div>
                   </button>
                 </div>
               </div>
 
-              <!-- Dynamic Investors Container -->
+              <!-- Dynamic Shareholders Container -->
               <div id="investorsListContainer" class="space-y-4">
                 <!-- Populated dynamically by JS -->
               </div>
 
-              <!-- Multi-Investor Controls (Hidden when 1 Investor) -->
-              <div id="multiInvestorControls" class="hidden flex-wrap items-center justify-between gap-3 pt-1">
+              <!-- Shareholder Controls -->
+              <div id="multiInvestorControls" class="flex flex-wrap items-center justify-between gap-3 pt-1">
                 <button type="button" id="btnAddInvestor"
                         class="inline-flex items-center gap-2 text-xs font-bold text-[#0A2A5E] bg-blue-50 hover:bg-blue-100 border border-blue-200 px-4 py-2.5 rounded-xl transition-colors cursor-pointer">
-                  <i class="fa-solid fa-user-plus"></i>
-                  <span>Add Another Investor</span>
+                  <i class="fa-solid fa-plus"></i>
+                  <span>Add Shareholder</span>
                 </button>
 
                 <button type="button" id="btnSplitEqually"
@@ -752,7 +757,8 @@
           email: '',
           phone: '',
           location: '',
-          activity: ''
+          activity: '',
+          officeMapLink: ''
         },
         investorCountMode: '1', // '1' or 'other'
         investors: [
@@ -851,6 +857,7 @@
         document.getElementById('primaryEmail').value = state.primary.email || '';
         document.getElementById('primaryPhone').value = state.primary.phone || '';
         document.getElementById('primaryLocation').value = state.primary.location || '';
+        document.getElementById('officeMapLink').value = state.primary.officeMapLink || '';
         document.getElementById('primaryActivity').value = state.primary.activity || '';
         document.getElementById('formDate').value = state.date || getTodayFormatted();
         document.getElementById('signatureTypedInput').value = state.signatureTyped || '';
@@ -876,8 +883,8 @@
           btnOther.className = 'flex items-center gap-3 p-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:bg-slate-50 text-left transition-all cursor-pointer';
           iconOther.className = 'w-5 h-5 rounded-md border-2 border-slate-300 text-transparent flex items-center justify-center text-xs shrink-0';
 
-          multiControls.classList.add('hidden');
-          multiControls.classList.remove('flex');
+          multiControls.classList.remove('hidden');
+          multiControls.classList.add('flex');
         } else {
           btnOther.className = 'flex items-center gap-3 p-3.5 rounded-2xl border-2 border-[#282D78] bg-[#F2F5FB] text-left transition-all cursor-pointer';
           iconOther.className = 'w-5 h-5 rounded-md bg-[#282D78] text-white flex items-center justify-center text-xs shrink-0';
@@ -898,7 +905,7 @@
         const count = state.investorCountMode === '1' ? 1 : state.investors.length;
 
         for (let i = 0; i < count; i++) {
-          const inv = state.investors[i] || { fullName: '', iqama: '', share: '', email: '', phone: '' };
+          const inv = state.investors[i] || { fullName: '', iqama: '', share: '', email: '', phone: '', outsideSaudi: false, nationality: '', passportExpiry: '' };
           const card = document.createElement('div');
           card.className = 'rounded-2xl bg-[#FAFBFE] border border-slate-200/90 p-4 space-y-3.5 transition-all';
 
@@ -918,7 +925,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/70 pb-2.5">
               <div class="flex items-center gap-2">
                 <span class="w-6 h-6 rounded-lg bg-[#282D78] text-white text-xs font-extrabold flex items-center justify-center">${i + 1}</span>
-                <h4 class="text-xs sm:text-sm font-extrabold text-[#282D78]">Investor ${i + 1}</h4>
+                <h4 class="text-xs sm:text-sm font-extrabold text-[#282D78]">Shareholder ${i + 1}</h4>
               </div>
               ${headerActions}
             </div>
@@ -926,7 +933,7 @@
             <div>
               <label class="block text-xs font-bold text-[#142A5C] mb-1">Full Name <span class="text-[#EC1F27]">*</span></label>
               <input type="text" data-inv-idx="${i}" data-inv-field="fullName" value="${escapeAttr(inv.fullName)}"
-                     placeholder="Investor ${i + 1} Full Official Name"
+                     placeholder="Shareholder ${i + 1} Full Official Name"
                      class="form-input w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-900 placeholder:text-slate-400" />
             </div>
 
@@ -945,6 +952,29 @@
                          class="form-input w-full rounded-xl border border-slate-300 bg-white pl-3.5 pr-8 py-2 text-sm font-extrabold text-[#282D78]" />
                   <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">%</span>
                 </div>
+              </div>
+            </div>
+
+            <label class="flex items-center gap-2 text-xs font-semibold text-slate-700">
+              <input type="checkbox" data-inv-idx="${i}" data-inv-field="outsideSaudi" ${inv.outsideSaudi ? 'checked' : ''}
+                     class="rounded border-slate-300 text-[#282D78] focus:ring-[#282D78]" />
+              Partner is currently outside Saudi Arabia
+            </label>
+            <div class="${inv.outsideSaudi ? 'grid grid-cols-1 sm:grid-cols-2 gap-3' : 'hidden'}">
+              <div>
+                <label class="block text-xs font-bold text-[#142A5C] mb-1">Passport Number</label>
+                <input type="text" data-inv-idx="${i}" data-inv-field="iqama" value="${escapeAttr(inv.iqama)}" placeholder="Passport number"
+                       class="form-input w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-900" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-[#142A5C] mb-1">Nationality</label>
+                <input type="text" data-inv-idx="${i}" data-inv-field="nationality" value="${escapeAttr(inv.nationality)}" placeholder="Nationality"
+                       class="form-input w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-900" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-[#142A5C] mb-1">Passport Expiry Date</label>
+                <input type="date" data-inv-idx="${i}" data-inv-field="passportExpiry" value="${escapeAttr(inv.passportExpiry)}"
+                       class="form-input w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-900" />
               </div>
             </div>
 
@@ -1079,6 +1109,8 @@
           state.primary.location = t.value;
         } else if (t.id === 'primaryActivity') {
           state.primary.activity = t.value;
+        } else if (t.id === 'officeMapLink') {
+          state.primary.officeMapLink = t.value;
         } else if (t.id === 'formDate') {
           state.date = t.value;
         } else if (t.id === 'signatureTypedInput') {
@@ -1087,10 +1119,19 @@
           const idx = Number(t.getAttribute('data-inv-idx'));
           const field = t.getAttribute('data-inv-field');
           if (!state.investors[idx]) {
-            state.investors[idx] = { fullName: '', iqama: '', share: '', email: '', phone: '' };
+            state.investors[idx] = { fullName: '', iqama: '', share: '', email: '', phone: '', outsideSaudi: false, nationality: '', passportExpiry: '' };
           }
           state.investors[idx][field] = t.value;
         }
+        updateBadgesAndPreview();
+      });
+
+      document.getElementById('investorsListContainer').addEventListener('change', (e) => {
+        const checkbox = e.target.closest('[data-inv-field="outsideSaudi"]');
+        if (!checkbox) return;
+        const idx = Number(checkbox.getAttribute('data-inv-idx'));
+        if (state.investors[idx]) state.investors[idx].outsideSaudi = checkbox.checked;
+        renderInvestorsList();
         updateBadgesAndPreview();
       });
 
@@ -1117,7 +1158,7 @@
         state.investorCountMode = 'other';
         if (state.investors.length < 2) {
           state.investors[0].share = '50';
-          state.investors.push({ fullName: '', iqama: '', share: '50', email: '', phone: '' });
+          state.investors.push({ fullName: '', iqama: '', share: '50', email: '', phone: '', outsideSaudi: false, nationality: '', passportExpiry: '' });
         }
         updateInvestorModeUI();
         renderInvestorsList();
@@ -1158,7 +1199,9 @@
 
       // Add Another Investor
       document.getElementById('btnAddInvestor').addEventListener('click', () => {
-        state.investors.push({ fullName: '', iqama: '', share: '0', email: '', phone: '' });
+        state.investorCountMode = 'other';
+        updateInvestorModeUI();
+        state.investors.push({ fullName: '', iqama: '', share: '0', email: '', phone: '', outsideSaudi: false, nationality: '', passportExpiry: '' });
         renderInvestorsList();
         updateBadgesAndPreview();
       });
