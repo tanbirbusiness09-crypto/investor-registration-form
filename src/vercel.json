@@ -1,0 +1,20 @@
+{
+  "rewrites": [
+    {
+      "source": "/tools/investor-form",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/tools/investor-form/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/tools/investor-form/:path*",
+      "destination": "/:path*"
+    },
+    {
+      "source": "/tools/:path*",
+      "destination": "/:path*"
+    }
+  ]
+}
